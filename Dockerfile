@@ -1,4 +1,4 @@
-FROM ghcr.io/kirodotdev/kirocrew:0.14.2
+FROM ghcr.io/kirodotdev/kirocrew:0.14.3
 
 # renovate: datasource=npm depName=@opencode/cli
 ARG OPENCODE_VERSION=2.4.3
