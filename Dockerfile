@@ -1,7 +1,8 @@
 FROM ghcr.io/kirodotdev/kirocrew:0.15.0
 
-# renovate: datasource=npm depName=@opencode/cli
-ARG OPENCODE_VERSION=2.4.6
+# KiroCrew's opencode backend refuses any major but the tested 1.x at launch.
+# renovate: datasource=npm depName=opencode-ai
+ARG OPENCODE_VERSION=1.19.6
 
 USER root
 RUN dnf upgrade -y --setopt=install_weak_deps=False \
@@ -12,7 +13,7 @@ RUN dnf upgrade -y --setopt=install_weak_deps=False \
     && dnf install -y gh \
     && dnf clean all
 
-RUN npm install -g "@opencode/cli@${OPENCODE_VERSION}" \
+RUN npm install -g "opencode-ai@${OPENCODE_VERSION}" \
     && opencode --version
 
 # Upstream moved to AL2023, which has no ffmpeg package.
