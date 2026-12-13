@@ -67,7 +67,10 @@ jobs:
           IMAGE: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ steps.meta.outputs.version }}
         run: |
           set -euo pipefail
-          docker run --rm --entrypoint opencode "$IMAGE" --version
+          v=$(docker run --rm --entrypoint opencode "$IMAGE" --version)
+          echo "$v"
+          # KiroCrew's opencode backend refuses any major but 1.
+          [[ "$v" =~ ^1\. ]]
           docker run --rm --entrypoint kirocrew "$IMAGE" --version
           # The wrapper entrypoint must still pass CLI args through.
           docker run --rm "$IMAGE" --version

@@ -6,7 +6,7 @@
   ],
   "packageRules": [
     {
-      "matchDepNames": ["@opencode/cli"],
+      "matchDepNames": ["opencode-ai"],
       "schedule": ["before 6am on monday"]
     }
   ]

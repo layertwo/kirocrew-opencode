@@ -9,7 +9,7 @@ The official [KiroCrew](https://github.com/kirodotdev/KiroCrew) image with the
 | Layer | Source |
 |---|---|
 | KiroCrew gateway, entrypoint, kiro-cli | `ghcr.io/kirodotdev/kirocrew` (unchanged) |
-| `opencode` binary | `/usr/local/bin/opencode`, from the `@opencode/cli` npm package |
+| `opencode` binary | `/usr/bin/opencode`, from the `opencode-ai` npm package (OpenCode 1.x) |
 | `sshd` | `/usr/sbin/sshd`, from Amazon Linux 2023's `openssh-server`; started by the entrypoint when `/etc/kirocrew-sshd/sshd_config` is mounted |
 | `KIRO_API_KEY` | A placeholder value (see below) |
 
