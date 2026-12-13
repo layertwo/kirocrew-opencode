@@ -20,7 +20,8 @@ gateway container, not a sidecar: `kirocrew token`, which Remote Crew mints over
 that SSH session, proves its peer by PID, and a sidecar has its own PID namespace.
 
 Entrypoint, user (`kirocrew`, uid 1000), port (`5476`) and data home
-(`/home/kirocrew`) are inherited from the upstream image.
+(`/home/kirocrew`) are inherited from the upstream image. Setting `ENTRYPOINT`
+drops the inherited `CMD`, so this image restates it as `gateway`.
 
 ### `KIRO_API_KEY` placeholder
 
