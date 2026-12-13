@@ -30,6 +30,8 @@ COPY --chmod=755 entrypoint.sh /usr/local/bin/kirocrew-sshd-entrypoint
 
 # Replaces the upstream entrypoint, which it execs after starting sshd.
 ENTRYPOINT ["/usr/local/bin/kirocrew-sshd-entrypoint"]
+# ENTRYPOINT drops the base image's inherited Cmd, so restate it here.
+CMD ["gateway"]
 
 USER kirocrew
 

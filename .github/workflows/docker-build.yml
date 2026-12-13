@@ -74,5 +74,7 @@ jobs:
           docker run --rm --entrypoint kirocrew "$IMAGE" --version
           # The wrapper entrypoint must still pass CLI args through.
           docker run --rm "$IMAGE" --version
+          # A bare run must start the gateway, not fall through to usage output.
+          [ "$(docker inspect -f '{{json .Config.Cmd}}' "$IMAGE")" = '["gateway"]' ]
           # Readiness gate: whoami must exit 0 with the baked placeholder key.
           docker run --rm --entrypoint kiro-cli "$IMAGE" whoami
