@@ -10,13 +10,14 @@ The official [KiroCrew](https://github.com/kirodotdev/KiroCrew) image with the
 |---|---|
 | KiroCrew gateway, entrypoint, kiro-cli | `ghcr.io/kirodotdev/kirocrew` (unchanged) |
 | `opencode` binary | `/usr/local/bin/opencode`, from the `@opencode/cli` npm package |
-| `sshd` | `/usr/sbin/sshd`, from Amazon Linux 2023's `openssh-server`; not started by the entrypoint |
-| `tunnel` binary | `/usr/local/bin/tunnel`, the [layertwo/tunnels](https://github.com/layertwo/tunnels) CLI, checked against the release's `checksums.txt` |
+| `sshd` | `/usr/sbin/sshd`, from Amazon Linux 2023's `openssh-server`; started by the entrypoint when `/etc/kirocrew-sshd/sshd_config` is mounted |
 | `KIRO_API_KEY` | A placeholder value (see below) |
 
-`sshd` and `tunnel` are for running sidecars from this same image: `sshd` on
-the pod's loopback plus `tunnel up <port> --ssh` lets Remote Crew reach the
-gateway over SSH without exposing a port.
+`entrypoint.sh` starts `sshd` when `/etc/kirocrew-sshd/sshd_config` is mounted
+(it generates a host key at `/home/kirocrew/.sshd/host_ed25519` if missing),
+then execs the upstream `kirocrew-entrypoint` unchanged. sshd runs in the
+gateway container, not a sidecar: `kirocrew token`, which Remote Crew mints over
+that SSH session, proves its peer by PID, and a sidecar has its own PID namespace.
 
 Entrypoint, user (`kirocrew`, uid 1000), port (`5476`) and data home
 (`/home/kirocrew`) are inherited from the upstream image.
@@ -64,7 +65,6 @@ approval gate; per-tool rules in `opencode.json` are kept.
 |---|---|---|
 | KiroCrew | `FROM` in `Dockerfile` | Renovate (docker) |
 | OpenCode | `OPENCODE_VERSION` in `Dockerfile` | Renovate (`customManagers:dockerfileVersions`) |
-| tunnel | `TUNNEL_VERSION` in `Dockerfile` | Renovate (`customManagers:dockerfileVersions`) |
 
 Images are published to `ghcr.io/layertwo/kirocrew-opencode` as `latest` and
 `<kirocrew version>` on every push to `main`. Builds are `linux/amd64` only.

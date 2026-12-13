@@ -69,5 +69,7 @@ jobs:
           set -euo pipefail
           docker run --rm --entrypoint opencode "$IMAGE" --version
           docker run --rm --entrypoint kirocrew "$IMAGE" --version
+          # The wrapper entrypoint must still pass CLI args through.
+          docker run --rm "$IMAGE" --version
           # Readiness gate: whoami must exit 0 with the baked placeholder key.
           docker run --rm --entrypoint kiro-cli "$IMAGE" whoami

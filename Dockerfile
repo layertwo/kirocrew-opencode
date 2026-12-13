@@ -3,9 +3,6 @@ FROM ghcr.io/kirodotdev/kirocrew:0.15.0
 # renovate: datasource=npm depName=@opencode/cli
 ARG OPENCODE_VERSION=2.4.6
 
-# renovate: datasource=github-releases depName=layertwo/tunnels
-ARG TUNNEL_VERSION=v0.4.0
-
 USER root
 RUN dnf upgrade -y --setopt=install_weak_deps=False \
     && dnf install -y --setopt=install_weak_deps=False \
@@ -28,12 +25,10 @@ RUN set -eu; f="ffmpeg-n8.1-latest-linux64-gpl-8.1.tar.xz"; \
     && tar -xJf "${f}" && install -m 0755 "${f%.tar.xz}/bin/ffmpeg" "${f%.tar.xz}/bin/ffprobe" /usr/local/bin/ \
     && rm -rf "${f}" "${f%.tar.xz}" checksums.sha256 && ffmpeg -version
 
-RUN set -eu; v="${TUNNEL_VERSION#v}"; f="tunnel_${v}_linux_amd64.tar.gz"; \
-    base="https://github.com/layertwo/tunnels/releases/download/${TUNNEL_VERSION}"; \
-    cd /tmp && curl -fsSLO "${base}/${f}" && curl -fsSLO "${base}/checksums.txt" \
-    && grep " ${f}\$" checksums.txt | sha256sum -c - \
-    && tar -xzf "${f}" tunnel && install -m 0755 tunnel /usr/local/bin/tunnel \
-    && rm -f "${f}" checksums.txt tunnel && tunnel version
+COPY --chmod=755 entrypoint.sh /usr/local/bin/kirocrew-sshd-entrypoint
+
+# Replaces the upstream entrypoint, which it execs after starting sshd.
+ENTRYPOINT ["/usr/local/bin/kirocrew-sshd-entrypoint"]
 
 USER kirocrew
 
