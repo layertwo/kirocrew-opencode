@@ -1,4 +1,4 @@
-FROM ghcr.io/kirodotdev/kirocrew:0.15.0
+FROM ghcr.io/kirodotdev/kirocrew:0.16.0
 
 # KiroCrew's opencode backend refuses any major but the tested 1.x at launch.
 # renovate: datasource=npm depName=opencode-ai
