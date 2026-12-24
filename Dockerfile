@@ -1,4 +1,4 @@
-FROM ghcr.io/kirodotdev/kirocrew:0.16.1
+FROM ghcr.io/kirodotdev/kirocrew:0.17.0
 
 # KiroCrew's opencode backend refuses any major but the tested 1.x at launch.
 # renovate: datasource=npm depName=opencode-ai
@@ -34,6 +34,3 @@ ENTRYPOINT ["/usr/local/bin/kirocrew-sshd-entrypoint"]
 CMD ["gateway"]
 
 USER kirocrew
-
-# Placeholder, not a credential: kiro-cli whoami exits 0 when set, which satisfies KiroCrew's readiness gate.
-ENV KIRO_API_KEY=placeholder-opencode-backend

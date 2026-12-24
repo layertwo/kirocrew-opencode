@@ -8,10 +8,9 @@ The official [KiroCrew](https://github.com/kirodotdev/KiroCrew) image with the
 
 | Layer | Source |
 |---|---|
-| KiroCrew gateway, entrypoint, kiro-cli | `ghcr.io/kirodotdev/kirocrew` (unchanged) |
+| KiroCrew gateway, entrypoint | `ghcr.io/kirodotdev/kirocrew` (unchanged) |
 | `opencode` binary | `/usr/bin/opencode`, from the `opencode-ai` npm package (OpenCode 1.x) |
 | `sshd` | `/usr/sbin/sshd`, from Amazon Linux 2023's `openssh-server`; started by the entrypoint when `/etc/kirocrew-sshd/sshd_config` is mounted |
-| `KIRO_API_KEY` | A placeholder value (see below) |
 
 `entrypoint.sh` starts `sshd` when `/etc/kirocrew-sshd/sshd_config` is mounted
 (it generates a host key at `/home/kirocrew/.sshd/host_ed25519` if missing),
@@ -23,19 +22,6 @@ Entrypoint, user (`kirocrew`, uid 1000), port (`5476`) and data home
 (`/home/kirocrew`) are inherited from the upstream image. Setting `ENTRYPOINT`
 drops the inherited `CMD`, so this image restates it as `gateway`.
 
-### `KIRO_API_KEY` placeholder
-
-KiroCrew checks that kiro-cli is signed in (`kiro-cli whoami`) before serving
-`/api/models`, regenerate, edit-resend, rewind, session usage and
-`/v1/chat/completions`, regardless of which agent backend is selected. `whoami`
-exits 0 whenever `KIRO_API_KEY` is set, so the placeholder satisfies that check.
-KiroCrew strips the key from the environment of non-kiro agents, so OpenCode
-never sees it.
-
-The upstream entrypoint copies the value into the data home's `.env` on every
-start. To remove it, delete the `ENV` line **and** the `KIRO_API_KEY=` line from
-that `.env`.
-
 ## Configuration
 
 Set in KiroCrew's `config.json` (dashboard: Settings → Developer → Agent Backend,
@@ -46,8 +32,14 @@ kirocrew config set agent.acp_backend opencode
 kirocrew config set agent.model ollama-cloud/gpt-oss:120b   # any opencode provider/model id
 ```
 
-Pin `agent.model`: on 0.7.x the model picker lists kiro-cli's catalog, not
+Pin `agent.model`: KiroCrew's model picker lists its own catalog, not
 OpenCode's.
+
+KiroCrew fails closed on sandboxing: with the default Docker seccomp profile the
+gateway runs but agent command execution stays disabled. Run the container with
+either a seccomp profile that permits user namespaces, or
+`-e KIROCREW_ALLOW_UNSANDBOXED=1` to accept the container itself as the only
+isolation boundary.
 
 Environment:
 
